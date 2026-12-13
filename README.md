@@ -21,7 +21,8 @@ It runs on stock Julia 1.12 and 1.13. `using BorrowCheck` installs a patched par
 the checker; no Julia fork is needed.
 
 The proposal is written up in [`RFC.md`](RFC.md); design decisions and open
-concerns are in [`DESIGN.md`](DESIGN.md).
+concerns are in [`DESIGN.md`](DESIGN.md), and lessons from using it on a real
+package are in [`ADOPTION.md`](ADOPTION.md).
 
 ## Motivation
 
