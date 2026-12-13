@@ -9,8 +9,8 @@ decisions and concerns"), except the naming and vehicle decisions (C9, C10),
 which are process choices rather than behaviours. The decisions also appear in
 `examples/keywords/07_design_decisions.jl`.
 
-The concern numbers start at C4 because C1 to C3 were resolved and their text
-was removed; the numbers are kept for continuity with earlier discussions.
+The concern numbers start at C4 to match earlier discussions; C1 to C3 are not
+part of this document.
 
 ## Decisions
 
