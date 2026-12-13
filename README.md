@@ -1,5 +1,7 @@
 # BorrowCheck.jl: opt-in mutability and ownership checking for Julia
 
+[![CI](https://github.com/RianKoja/BorrowCheck.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/RianKoja/BorrowCheck.jl/actions/workflows/ci.yml)
+
 This is a proof of concept for adding checked argument permissions and opt-in
 ownership to Julia as new syntax, without breaking existing code.
 

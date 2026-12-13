@@ -296,3 +296,38 @@ fixing the code and fixing the wording. The decisions:
 | Unbounded caches | defer | An LRU or reset hook is an optimization, not a correctness issue. |
 | String-only `BorrowError` | defer | Structured fields matter for IDE integration later; a string is enough for the POC. |
 | `check` on an unannotated method | wording | It returns `true` because there is nothing to check. The README now says so. |
+
+## Experience from TelemetryAnalysis.jl
+
+A showcase branch (`showcase/borrowcheck` in
+[RianKoja/TelemetryAnalysis.jl](https://github.com/RianKoja/TelemetryAnalysis.jl))
+annotates 16 existing functions in a real package: byte-array formatting,
+packet transfer functions, dependency-plan traversal, and database index
+helpers. The package's 282 tests pass on Julia 1.12 and 1.13, and CI is green on
+both.
+
+What it exercised:
+
+- `ref` on read-only arguments in pure helpers (`tf_uint*`, byte formatting,
+  index validation).
+- `mut` on dictionary and vector accumulators in the dependency planner.
+- Recursive calls with the same `mut`/`ref` roles (`_topological_visit!`).
+- Concurrent first checks, which motivated the atomic guard table.
+
+What it exposed:
+
+- **A dependent package cannot precompile.** BorrowCheck evaluates parser
+  methods into `Base.JuliaSyntax` in `__init__`, and Julia forbids that while
+  precompiling a dependent package. The showcase loads with
+  `--compiled-modules=existing`. This is the main adoption blocker. Upstream
+  JuliaSyntax support, or a hook that does not eval into a closed module, is the
+  fix.
+- **Container modeling causes false positives.** Annotating
+  `_build_execution_plan` failed because mutating a local vector of execution
+  nodes was blamed on the database argument: the nodes can contain a descriptor
+  that points into the database. The same happened for
+  `_push_execution_node!`. Both annotations were dropped. Field-sensitive
+  containers, or a way to state that a local cannot alias an argument, would
+  help.
+- **First-check latency matters.** The threaded subprocess test needed a longer
+  timeout because each annotated method pays the first-check cost.
